@@ -70,3 +70,31 @@ MIT — see [LICENSE](LICENSE).
 ---
 
 **Project portfolio:** https://engmohammad.com/work/
+
+## Use as a GitHub Action
+
+The repository ships a composite action, so the same gates can run from a workflow.
+Write the key from a secret first, then call the action:
+
+```yaml
+- name: Write deploy key
+  run: |
+    install -m 600 /dev/null /tmp/deploy_key
+    printf '%s' "${{ secrets.DEPLOY_KEY }}" > /tmp/deploy_key
+
+- uses: Mode2094/static-deploy-verify@v1
+  with:
+    files: 'index.html about/index.html sitemap.xml'
+    host: 'user@example.com'
+    www-dir: 'domains/example.com/public_html'
+    site: 'https://example.com/'
+    check-paths: '/ /about/ /robots.txt'
+    ssh-key: '/tmp/deploy_key'
+```
+
+The action only maps its inputs to the documented environment variables above; all
+gates, the backup and the rollback behave exactly as they do on the command line.
+
+## Licence
+
+MIT.
