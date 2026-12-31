@@ -1,0 +1,56 @@
+name: 'Deploy & verify static files'
+description: 'Deploy changed static files over SSH with a remote backup, an md5 parity gate, live HTTP verification and automatic rollback.'
+author: 'Eng. Mohammad (Mode2094)'
+branding:
+  icon: 'upload-cloud'
+  color: 'blue'
+
+inputs:
+  files:
+    description: 'Space separated relative paths to deploy (only files whose md5 differs are uploaded)'
+    required: true
+  host:
+    description: 'SSH target, user@host'
+    required: true
+  www-dir:
+    description: 'Remote directory that holds the public web root'
+    required: true
+  site:
+    description: 'Public base URL, with trailing slash'
+    required: true
+  port:
+    description: 'SSH port'
+    required: false
+    default: '22'
+  ssh-key:
+    description: 'Path to a private key file (write it from a secret before this step)'
+    required: false
+    default: ''
+  check-paths:
+    description: 'Extra paths under site expected to return 200'
+    required: false
+    default: ''
+  protect-re:
+    description: 'Extended regex of paths that must never be deployed'
+    required: false
+    default: '\.(css|js)$|robots\.txt$|\.htaccess$'
+  work:
+    description: 'Where logs and the rollback backup are kept'
+    required: false
+    default: '/tmp/deploy-verify'
+
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+        SSH_HOST: ${{ inputs.host }}
+        SSH_PORT: ${{ inputs.port }}
+        WWW_DIR: ${{ inputs.www-dir }}
+        SITE: ${{ inputs.site }}
+        SSH_KEY: ${{ inputs.ssh-key }}
+        CHECK_PATHS: ${{ inputs.check-paths }}
+        PROTECT_RE: ${{ inputs.protect-re }}
+        WORK: ${{ inputs.work }}
+      run: bash "${{ github.action_path }}/deploy-verify.sh"
